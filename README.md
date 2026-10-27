@@ -10,65 +10,55 @@ Painel de controle e monitoramento ultraleve para homelab, desenvolvido em **Pyt
   - **Processador (CPU)**: Porcentagem de uso, contagem de núcleos físicos e lógicos, frequência (MHz).
   - **Memória RAM**: GB em uso, total, memória livre e porcentagem.
   - **Armazenamento**: Espaço em disco da partição principal (`/`), GB usados, total e livre.
-  - **Informações do Servidor**: Hostname, versão do Kernel/SO e tempo de atividade contínuo (Uptime).
+  - **Informações do Servidor**: Hostname, versão do Kernel/SO, arquitetura, IP local e tempo de atividade contínuo (Uptime).
 - **Diagnóstico de Rede (Ping)**:
   - Teste de conectividade com terminal embutido.
   - Atalhos rápidos (`1.1.1.1`, `8.8.8.8`, `127.0.0.1`) e campo customizável.
-  - Proteção estrita contra command injection via regex e argumentos de subprocesso isolados.
+  - Proteção estrita contra command injection via regex e subprocess isolado.
 - **Controle do Sistema (Power Actions)**:
   - Comandos seguros de **Reiniciar** e **Desligar**.
   - Modal de confirmação na tela para prevenir cliques acidentais.
   - Notificação de banner com feedback imediato.
 - **Frontend Ultraleve**:
-  - Tema escuro moderno e responsivo.
+  - Tema escuro moderno e responsivo com barra de sistema e 4 cards simétricos.
   - Polling assíncrono a cada 3 segundos via `fetch()` (sem reflash ou recarregamento de página).
   - Zero dependências de pacotes Node.js/NPM.
 
 ---
 
-## 📦 Como Executar
+## 📦 Instalação e Execução
 
-### 1. Pré-requisitos
-Ambiente com Python >= 3.12/3.13 e as dependências instaladas:
+### 1. Sincronizar Dependências com uv
 
 ```bash
-# Caso utilize uv:
 uv sync
-
-# Ou com pip:
-pip install flask psutil
 ```
 
-### 2. Iniciar o Dashboard
+### 2. Configurar como Serviço do Sistema (systemd)
+
+Para rodar o painel 24/7 em segundo plano com inicialização automática no boot e auto-restart após cada `git pull`, execute o script automatizado:
 
 ```bash
-# Executar diretamente com Python:
-python app.py
-
-# Ou pelo entrypoint do projeto:
-python -m homelab
+./scripts/setup-service.sh
 ```
 
-O dashboard estará disponível em:
-**`http://localhost:5000`** (ou `http://<IP_DO_HOMELAB>:5000` em outros dispositivos da sua rede local).
+O script configura:
+1. O serviço systemd em `/etc/systemd/system/homelab.service`.
+2. Permissões de energia no `sudoers` para permitir reboot/shutdown e restart sem travar com senha.
+3. O Git Hook `post-merge` para que **qualquer `git pull` futuro sincronize com `uv sync` e reinicie o serviço automaticamente**.
 
----
+### 3. Comandos Úteis do Serviço
 
-## 🔒 Configuração de Permissões para Reboot e Shutdown (Opcional)
+```bash
+# Ver status do serviço
+sudo systemctl status homelab.service
 
-Por padrão, distribuições Linux exigem privilégios elevados (`root` ou `sudo`) para reiniciar ou desligar a máquina.
+# Ver logs em tempo real
+journalctl -u homelab -f
 
-Se você executar o Flask com um usuário comum (ex: `anubis`), você pode permitir que esse usuário execute os comandos de energia sem pedir senha via `sudoers`:
-
-1. Abra o arquivo de configuração do sudo:
-   ```bash
-   sudo visudo -f /etc/sudoers.d/homelab-power
-   ```
-2. Adicione a seguinte linha (substitua `anubis` pelo seu usuário, se diferente):
-   ```text
-   anubis ALL=(ALL) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff, /usr/sbin/reboot, /usr/sbin/shutdown
-   ```
-3. Salve o arquivo. Agora o painel conseguirá executar o reboot e shutdown com um clique.
+# Reiniciar manualmente
+sudo systemctl restart homelab
+```
 
 ---
 
