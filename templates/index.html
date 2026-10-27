@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homelab Dashboard</title>
+    <style>
+        :root {
+            --bg-body: #0b0f19;
+            --bg-card: #131b2e;
+            --bg-card-hover: #17223b;
+            --bg-strip: #0f172a;
+            --bg-input: #0a0e17;
+            --border-color: #1e293d;
+            --border-hover: #2e3e5c;
+            --border-focus: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --color-cpu: #38bdf8;
+            --color-ram: #a855f7;
+            --color-disk: #06b6d4;
+            --color-uptime: #10b981;
+            --color-amber: #f59e0b;
+            --color-rose: #f43f5e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 28px 20px 60px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1020px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title-box h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title-box p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 3px;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .badge-online {
+            background-color: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .badge-offline {
+            background-color: rgba(244, 63, 94, 0.12);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+            display: inline-block;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        /* System Specs Strip (Horizontal Bar) */
+        .system-strip {
+            background-color: var(--bg-strip);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .strip-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.86rem;
+        }
+
+        .strip-label {
+            color: var(--text-dim);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .strip-val {
+            color: #e2e8f0;
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .strip-divider {
+            width: 1px;
+            height: 18px;
+            background-color: var(--border-color);
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .strip-divider {
+                display: block;
+            }
+        }
+
+        /* Banner Notification */
+        .banner {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .banner-success {
+            background-color: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #86efac;
+        }
+
+        .banner-error {
+            background-color: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #fca5a5;
+        }
+
+        /* Metrics Cards Grid */
+        .grid-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-value {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.1;
+            margin-bottom: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .metric-subtext {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-bottom: 14px;
+            min-height: 18px;
+            line-height: 1.4;
+        }
+
+        /* Progress Bars */
+        .progress-bg {
+            background-color: #1e293b;
+            border-radius: 9999px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.4s ease, background-color 0.3s ease;
+        }
+
+        .fill-cpu { background-color: var(--color-cpu); }
+        .fill-ram { background-color: var(--color-ram); }
+        .fill-disk { background-color: var(--color-disk); }
+        .fill-uptime { background-color: var(--color-uptime); }
+
+        .fill-warn { background-color: var(--color-amber) !important; }
+        .fill-danger { background-color: var(--color-rose) !important; }
+
+        /* Operations Section */
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        @media (min-width: 820px) {
+            .section-grid {
+                grid-template-columns: 1.5fr 1fr;
+            }
+        }
+
+        .box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f1f5f9;
+        }
+
+        /* Ping Form & Terminal */
+        .ping-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .input-text {
+            flex: 1;
+            min-width: 180px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: ui-monospace, monospace;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-text:focus {
+            border-color: var(--border-focus);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0369a1;
+        }
+
+        .presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .preset-pill {
+            background-color: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid #334155;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-pill:hover {
+            color: #fff;
+            background-color: #334155;
+        }
+
+        .terminal {
+            background-color: #070b12;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            overflow: hidden;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            margin-top: auto;
+        }
+
+        .terminal-header {
+            background-color: #0e1524;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background-color: #ef4444; }
+        .dot-yellow { background-color: #eab308; }
+        .dot-green { background-color: #22c55e; }
+
+        .terminal-title {
+            font-size: 0.74rem;
+            color: #64748b;
+            margin-left: 6px;
+        }
+
+        .terminal-body {
+            padding: 12px;
+            color: #cbd5e1;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            max-height: 160px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Power Controls */
+        .power-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .power-btn-card {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+        }
+
+        .power-btn-card:hover {
+            border-color: #334155;
+            background-color: #141e34;
+        }
+
+        .power-btn-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .power-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-box-amber {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .icon-box-rose {
+            background-color: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+        }
+
+        .power-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .power-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .power-arrow {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        /* Modal Dialog */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(3px);
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-card {
+            background-color: #141c2e;
+            border: 1px solid #23314f;
+            border-radius: 14px;
+            max-width: 440px;
+            width: 90%;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .modal-text {
+            color: #94a3b8;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn-cancel {
+            background-color: #243048;
+            color: #cbd5e1;
+        }
+
+        .btn-cancel:hover {
+            background-color: #334155;
+        }
+
+        .btn-warning {
+            background-color: #d97706;
+            color: #ffffff;
+        }
+
+        .btn-warning:hover {
+            background-color: #b45309;
+        }
+
+        .btn-danger {
+            background-color: #e11d48;
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background-color: #be123c;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        footer {
+            margin-top: 36px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title-box">
+                <h1>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                    </svg>
+                    Painel do Homelab
+                </h1>
+                <p>Monitoramento de Recursos e Operações de Sistema</p>
+            </div>
+            <div class="header-status">
+                <span id="liveStatusBadge" class="badge-status badge-online">
+                    <span class="pulse-dot"></span>
+                    <span id="statusText">Online</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- System Specs Strip -->
+        <div class="system-strip">
+            <div class="strip-item" title="Nome do Computador / Hostname">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span class="strip-label">Host:</span>
+                <span id="stripHostname" class="strip-val">{{ metrics.system.hostname }}</span>
+            </div>
+            
+            <div class="strip-divider"></div>
+
+            <div class="strip-item" title="Distribuição do Sistema Operacional">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span class="strip-label">SO:</span>
+                <span id="stripOs" class="strip-val">{{ metrics.system.os }}</span>
+            </div>
+
+            <div class="strip-divider"></div>
+
+            <div class="strip-item" title="Versão do Kernel do Linux">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"></path>
+                    <path d="M12 18v4"></path>
+                    <path d="m4.93 4.93 2.83 2.83"></path>
+                    <path d="m16.24 16.24 2.83 2.83"></path>
+                    <path d="M2 12h4"></path>
+                    <path d="M18 12h4"></path>
+                    <path d="m4.93 19.07 2.83-2.83"></path>
+                    <path d="m16.24 7.76 2.83-2.83"></path>
+                </svg>
+                <span class="strip-label">Kernel:</span>
+                <span id="stripKernel" class="strip-val">{{ metrics.system.kernel_short }} ({{ metrics.system.arch }})</span>
+            </div>
+
+            <div class="strip-divider"></div>
+
+            <div class="strip-item" title="Endereço IP na rede local">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                    <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                </svg>
+                <span class="strip-label">IP:</span>
+                <span id="stripIp" class="strip-val">{{ metrics.system.ip }}</span>
+            </div>
+        </div>
+
+        <!-- Banner Notification -->
+        <div id="bannerNotification" class="banner"></div>
+
+        <!-- Metrics Grid (4 Symmetrical Cards) -->
+        <div class="grid-metrics">
+            <!-- CPU Card -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            <rect x="9" y="9" width="6" height="6"></rect>
+                            <line x1="9" y1="1" x2="9" y2="4"></line>
+                            <line x1="15" y1="1" x2="15" y2="4"></line>
+                            <line x1="9" y1="20" x2="9" y2="23"></line>
+                            <line x1="15" y1="20" x2="15" y2="23"></line>
+                            <line x1="20" y1="9" x2="23" y2="9"></line>
+                            <line x1="20" y1="14" x2="23" y2="14"></line>
+                            <line x1="1" y1="9" x2="4" y2="9"></line>
+                            <line x1="1" y1="14" x2="4" y2="14"></line>
+                        </svg>
+                        Processador (CPU)
+                    </span>
+                </div>
+                <div id="cpuValue" class="metric-value">{{ metrics.cpu.percent }}%</div>
+                <div id="cpuSubtext" class="metric-subtext">
+                    {{ metrics.cpu.cores_physical }} físicos / {{ metrics.cpu.cores_logical }} threads
+                    {% if metrics.cpu.freq_mhz %} • {{ metrics.cpu.freq_mhz }} MHz{% endif %}
+                </div>
+                <div class="progress-bg">
+                    <div id="cpuFill" class="progress-fill fill-cpu" style="width: {{ metrics.cpu.percent }}%;"></div>
+                </div>
+            </section>
+
+            <!-- RAM Card -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 19v-3"></path>
+                            <path d="M10 19v-3"></path>
+                            <path d="M14 19v-3"></path>
+                            <path d="M18 19v-3"></path>
+                            <rect x="2" y="5" width="20" height="11" rx="2"></rect>
+                        </svg>
+                        Memória RAM
+                    </span>
+                </div>
+                <div id="ramValue" class="metric-value">{{ metrics.memory.used_gb }} GB</div>
+                <div id="ramSubtext" class="metric-subtext">
+                    de {{ metrics.memory.total_gb }} GB ({{ metrics.memory.free_gb }} GB livres)
+                </div>
+                <div class="progress-bg">
+                    <div id="ramFill" class="progress-fill fill-ram" style="width: {{ metrics.memory.percent }}%;"></div>
+                </div>
+            </section>
+
+            <!-- Disk Card -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="12" x2="2" y2="12"></line>
+                            <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+                            <line x1="6" y1="16" x2="6.01" y2="16"></line>
+                            <line x1="10" y1="16" x2="10.01" y2="16"></line>
+                        </svg>
+                        Armazenamento (/)
+                    </span>
+                </div>
+                <div id="diskValue" class="metric-value">{{ metrics.disk.used_gb }} GB</div>
+                <div id="diskSubtext" class="metric-subtext">
+                    de {{ metrics.disk.total_gb }} GB ({{ metrics.disk.free_gb }} GB livres)
+                </div>
+                <div class="progress-bg">
+                    <div id="diskFill" class="progress-fill fill-disk" style="width: {{ metrics.disk.percent }}%;"></div>
+                </div>
+            </section>
+
+            <!-- System Uptime Card -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        Tempo Ativo (Uptime)
+                    </span>
+                </div>
+                <div id="uptimeValue" class="metric-value">{{ metrics.system.uptime }}</div>
+                <div id="uptimeSubtext" class="metric-subtext">
+                    Carga média: {{ metrics.system.load_str }}
+                </div>
+                <div class="progress-bg">
+                    <div class="progress-fill fill-uptime" style="width: 100%;"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Operations Section (Network & Power) -->
+        <div class="section-grid">
+            <!-- Ping Tool Box -->
+            <div class="box">
+                <h2 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                    </svg>
+                    Diagnóstico de Rede (Ping)
+                </h2>
+                
+                <div class="ping-form">
+                    <input type="text" id="pingHostInput" class="input-text" placeholder="IP ou host (ex: 1.1.1.1)" value="1.1.1.1" spellcheck="false" autocomplete="off">
+                    <button type="button" id="btnPing" class="btn btn-primary" onclick="triggerPing()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                        <span>Disparar Ping</span>
+                    </button>
+                </div>
+
+                <div class="presets">
+                    <span style="font-size: 0.76rem; color: var(--text-dim); margin-right: 4px;">Atalhos:</span>
+                    <button class="preset-pill" onclick="setHost('1.1.1.1')">1.1.1.1 (Cloudflare)</button>
+                    <button class="preset-pill" onclick="setHost('8.8.8.8')">8.8.8.8 (Google)</button>
+                    <button class="preset-pill" onclick="setHost('127.0.0.1')">127.0.0.1 (Local)</button>
+                </div>
+
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                        <span class="terminal-title">Terminal de Conectividade</span>
+                    </div>
+                    <pre id="pingOutput" class="terminal-body">Aguardando execução de teste de conectividade...</pre>
+                </div>
+            </div>
+
+            <!-- Power Controls Box -->
+            <div class="box">
+                <h2 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                        <line x1="12" y1="2" x2="12" y2="12"></line>
+                    </svg>
+                    Controle do Sistema
+                </h2>
+                
+                <p style="color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; margin-bottom: 16px;">
+                    Operações diretas de energia do servidor despachadas de forma isolada com confirmação prévia.
+                </p>
+
+                <div class="power-card-list">
+                    <!-- Reboot Card -->
+                    <button type="button" class="power-btn-card" onclick="openConfirmModal('reboot')">
+                        <div class="power-btn-info">
+                            <div class="power-icon-box icon-box-amber">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21.5 2v6h-6"></path>
+                                    <path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="power-title">Reiniciar Servidor</div>
+                                <div class="power-desc">Reinicia todos os serviços do sistema</div>
+                            </div>
+                        </div>
+                        <span class="power-arrow">→</span>
+                    </button>
+
+                    <!-- Shutdown Card -->
+                    <button type="button" class="power-btn-card" onclick="openConfirmModal('shutdown')">
+                        <div class="power-btn-info">
+                            <div class="power-icon-box icon-box-rose">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="m15 9-6 6"></path>
+                                    <path d="m9 9 6 6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="power-title">Desligar Servidor</div>
+                                <div class="power-desc">Encerra o homelab com segurança</div>
+                            </div>
+                        </div>
+                        <span class="power-arrow">→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Homelab Dashboard • Monitoramento ultraleve atualizado a cada 3s
+        </footer>
+    </div>
+
+    <!-- Confirmation Modal Dialog -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="modalTitle" class="modal-title">Confirmar Ação</h3>
+            <p id="modalMessage" class="modal-text">Você tem certeza de que deseja executar esta ação?</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-cancel" onclick="closeConfirmModal()">Cancelar</button>
+                <button type="button" id="btnConfirmAction" class="btn btn-danger" onclick="executeConfirmedPowerAction()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Vanilla JS Ultraleve -->
+    <script>
+        let pendingPowerAction = null;
+
+        // Atualizar cor da barra de progresso baseada no percentual
+        function updateProgressColor(element, percent) {
+            element.classList.remove('fill-warn', 'fill-danger');
+            if (percent >= 85) {
+                element.classList.add('fill-danger');
+            } else if (percent >= 70) {
+                element.classList.add('fill-warn');
+            }
+        }
+
+        // Busca assíncrona das métricas (polling a cada 3s)
+        async function fetchMetrics() {
+            try {
+                const response = await fetch('/api/metrics');
+                if (!response.ok) throw new Error('Falha HTTP');
+                const data = await response.json();
+
+                // Atualizar barra de especificações do sistema
+                document.getElementById('stripHostname').innerText = data.system.hostname;
+                document.getElementById('stripOs').innerText = data.system.os;
+                document.getElementById('stripKernel').innerText = `${data.system.kernel_short} (${data.system.arch})`;
+                document.getElementById('stripIp').innerText = data.system.ip;
+
+                // Atualizar CPU
+                document.getElementById('cpuValue').innerText = `${data.cpu.percent}%`;
+                const cpuFill = document.getElementById('cpuFill');
+                cpuFill.style.width = `${data.cpu.percent}%`;
+                updateProgressColor(cpuFill, data.cpu.percent);
+                const freqText = data.cpu.freq_mhz ? ` • ${data.cpu.freq_mhz} MHz` : '';
+                document.getElementById('cpuSubtext').innerText = `${data.cpu.cores_physical} físicos / ${data.cpu.cores_logical} threads${freqText}`;
+
+                // Atualizar RAM
+                document.getElementById('ramValue').innerText = `${data.memory.used_gb} GB`;
+                const ramFill = document.getElementById('ramFill');
+                ramFill.style.width = `${data.memory.percent}%`;
+                updateProgressColor(ramFill, data.memory.percent);
+                document.getElementById('ramSubtext').innerText = `de ${data.memory.total_gb} GB (${data.memory.free_gb} GB livres)`;
+
+                // Atualizar Disco
+                document.getElementById('diskValue').innerText = `${data.disk.used_gb} GB`;
+                const diskFill = document.getElementById('diskFill');
+                diskFill.style.width = `${data.disk.percent}%`;
+                updateProgressColor(diskFill, data.disk.percent);
+                document.getElementById('diskSubtext').innerText = `de ${data.disk.total_gb} GB (${data.disk.free_gb} GB livres)`;
+
+                // Atualizar Uptime & Carga
+                document.getElementById('uptimeValue').innerText = data.system.uptime;
+                document.getElementById('uptimeSubtext').innerText = `Carga média: ${data.system.load_str}`;
+
+                // Status Online
+                const badge = document.getElementById('liveStatusBadge');
+                badge.className = 'badge-status badge-online';
+                document.getElementById('statusText').innerText = 'Online';
+            } catch (err) {
+                // Se a requisição falhar (ex: servidor desligando ou rede instável)
+                const badge = document.getElementById('liveStatusBadge');
+                badge.className = 'badge-status badge-offline';
+                document.getElementById('statusText').innerText = 'Desconectado';
+            }
+        }
+
+        // Loop de atualização das métricas
+        setInterval(fetchMetrics, 3000);
+
+        // Atalhos de host
+        function setHost(val) {
+            document.getElementById('pingHostInput').value = val;
+            triggerPing();
+        }
+
+        // Executar Ping
+        async function triggerPing() {
+            const hostInput = document.getElementById('pingHostInput');
+            const host = hostInput.value.trim() || '1.1.1.1';
+            const btn = document.getElementById('btnPing');
+            const outputBox = document.getElementById('pingOutput');
+
+            btn.disabled = true;
+            btn.querySelector('span').innerText = 'Pingando...';
+            outputBox.innerText = `[homelab] Disparando 4 pacotes para ${host}...\n`;
+
+            try {
+                const res = await fetch('/api/action/ping', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ host: host })
+                });
+                const data = await res.json();
+                outputBox.innerText = data.output || 'Nenhuma saída retornada.';
+            } catch (err) {
+                outputBox.innerText = `Erro de comunicação ao disparar o ping: ${err.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').innerText = 'Disparar Ping';
+            }
+        }
+
+        // Exibir Notificação em Banner
+        function showBanner(message, isSuccess = true) {
+            const banner = document.getElementById('bannerNotification');
+            banner.className = `banner ${isSuccess ? 'banner-success' : 'banner-error'}`;
+            banner.innerText = message;
+            banner.style.display = 'block';
+            setTimeout(() => {
+                banner.style.display = 'none';
+            }, 7000);
+        }
+
+        // Modal de Confirmação de Energia
+        function openConfirmModal(action) {
+            pendingPowerAction = action;
+            const modal = document.getElementById('confirmModal');
+            const title = document.getElementById('modalTitle');
+            const msg = document.getElementById('modalMessage');
+            const btnConfirm = document.getElementById('btnConfirmAction');
+
+            if (action === 'reboot') {
+                title.innerText = 'Reiniciar Servidor?';
+                msg.innerText = 'Esta ação reiniciará o servidor do homelab imediatamente. Todos os serviços serão temporariamente interrompidos.';
+                btnConfirm.className = 'btn btn-warning';
+                btnConfirm.innerText = 'Sim, Reiniciar';
+            } else {
+                title.innerText = 'Desligar Servidor?';
+                msg.innerText = 'Esta ação desligará o servidor do homelab completamente. O sistema só poderá ser ligado novamente com acesso físico ao botão de energia.';
+                btnConfirm.className = 'btn btn-danger';
+                btnConfirm.innerText = 'Sim, Desligar';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            pendingPowerAction = null;
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+
+        // Executar Reboot ou Shutdown após confirmação
+        async function executeConfirmedPowerAction() {
+            if (!pendingPowerAction) return;
+            const action = pendingPowerAction;
+            closeConfirmModal();
+
+            showBanner(`Enviando solicitação para ${action === 'reboot' ? 'reiniciar' : 'desligar'}...`, true);
+
+            try {
+                const res = await fetch(`/api/action/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await res.json();
+                showBanner(data.message, data.success);
+            } catch (err) {
+                showBanner(`Erro ao comunicar com o servidor: ${err.message}`, false);
+            }
+        }
+
+        // Permitir envio de ping ao pressionar Enter no input
+        document.getElementById('pingHostInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                triggerPing();
+            }
+        });
+    </script>
+</body>
+</html>
