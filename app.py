@@ -209,6 +209,12 @@ HOMELAB_SERVICES = [
         "url": "http://192.168.0.7:8096",
         "icon": "jellyfin",
         "accent": "#aa5cc3",
+    },
+    {
+        "name": "File Browser",
+        "url": "http://192.168.0.7:1234",
+        "icon": "filebrowser",
+        "accent": "#0ea5eb",
     }
 ]
 

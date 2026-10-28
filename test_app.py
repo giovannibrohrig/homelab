@@ -19,6 +19,8 @@ def test_routes():
     assert res_apps.status_code == 200
     assert b"Jellyfin" in res_apps.data
     assert b"http://192.168.0.7:8096" in res_apps.data
+    assert b"File Browser" in res_apps.data
+    assert b"filebrowser.svg" in res_apps.data
 
     # 2. Endpoint de métricas
     res_metrics = client.get("/api/metrics")
