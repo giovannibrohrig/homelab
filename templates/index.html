@@ -58,6 +58,12 @@
             gap: 16px;
         }
 
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
         .header-title-box h1 {
             font-size: 1.7rem;
             font-weight: 700;
@@ -71,6 +77,41 @@
             color: var(--text-muted);
             font-size: 0.88rem;
             margin-top: 3px;
+        }
+
+        /* Nav Menu */
+        .nav-menu {
+            display: inline-flex;
+            background-color: var(--bg-strip);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+            width: fit-content;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 16px;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: #38bdf8;
+            background-color: #1e293b;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
         }
 
         .header-status {
@@ -580,17 +621,37 @@
     <div class="container">
         <!-- Header -->
         <header>
-            <div class="header-title-box">
-                <h1>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-                        <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-                        <line x1="6" y1="6" x2="6.01" y2="6"></line>
-                        <line x1="6" y1="18" x2="6.01" y2="18"></line>
-                    </svg>
-                    Painel do Homelab
-                </h1>
-                <p>Monitoramento de Recursos e Operações de Sistema</p>
+            <div class="header-left">
+                <div class="header-title-box">
+                    <h1>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                        </svg>
+                        Painel do Homelab
+                    </h1>
+                    <p>Monitoramento de Recursos e Operações de Sistema</p>
+                </div>
+                <nav class="nav-menu">
+                    <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="/apps" class="nav-link {% if active_page == 'apps' %}active{% endif %}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                        </svg>
+                        Serviços
+                    </a>
+                </nav>
             </div>
             <div class="header-status">
                 <span id="liveStatusBadge" class="badge-status badge-online">

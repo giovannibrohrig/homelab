@@ -4,13 +4,21 @@ from app import app
 def test_routes():
     client = app.test_client()
 
-    # 1. Página inicial
+    # 1. Página inicial (Dashboard)
     res_home = client.get("/")
     assert res_home.status_code == 200
     assert b"Painel do Homelab" in res_home.data
     assert b"Processador (CPU)" in res_home.data
     assert b"Memoria RAM" in res_home.data or b"Mem\xc3\xb3ria RAM" in res_home.data
     assert b"Armazenamento (/)" in res_home.data
+    assert b"Dashboard" in res_home.data
+    assert b"Servi\xc3\xa7os" in res_home.data
+
+    # 2. Página de Aplicações (/apps)
+    res_apps = client.get("/apps")
+    assert res_apps.status_code == 200
+    assert b"Jellyfin" in res_apps.data
+    assert b"http://192.168.0.7:8096" in res_apps.data
 
     # 2. Endpoint de métricas
     res_metrics = client.get("/api/metrics")

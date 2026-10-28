@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serviços • Homelab</title>
+    <style>
+        :root {
+            --bg-body: #0b0f19;
+            --bg-card: #131b2e;
+            --bg-card-hover: #17223b;
+            --bg-strip: #0f172a;
+            --border-color: #1e293d;
+            --border-hover: #2e3e5c;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 28px 20px 60px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1020px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .header-title-box h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title-box p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 3px;
+        }
+
+        /* Nav Menu */
+        .nav-menu {
+            display: inline-flex;
+            background-color: var(--bg-strip);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+            width: fit-content;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 16px;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-link.active {
+            color: #38bdf8;
+            background-color: #1e293b;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .badge-online {
+            background-color: rgba(34, 197, 94, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .badge-offline {
+            background-color: rgba(244, 63, 94, 0.12);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+            display: inline-block;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        /* Page Subheader */
+        .apps-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .apps-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            letter-spacing: -0.3px;
+        }
+
+        .apps-header p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .apps-counter {
+            background-color: #1e293b;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Clean App Launcher Grid */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 180px));
+            gap: 20px;
+        }
+
+        /* App Launcher Tile (Clean: Only Logo + Name + Slick Highlight) */
+        .app-tile {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            aspect-ratio: 1 / 1;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-tile:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(170, 92, 195, 0.7);
+            background-color: #151d33;
+            box-shadow: 0 14px 30px -4px rgba(0, 0, 0, 0.6), 0 0 24px -2px rgba(170, 92, 195, 0.35);
+        }
+
+        .app-logo-box {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+        }
+
+        .app-tile:hover .app-logo-box {
+            transform: scale(1.1);
+        }
+
+        .app-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+            text-align: center;
+        }
+
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <div class="header-title-box">
+                    <h1>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                        </svg>
+                        Painel do Homelab
+                    </h1>
+                    <p>Monitoramento de Recursos e Operações de Sistema</p>
+                </div>
+                <nav class="nav-menu">
+                    <a href="/" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="/apps" class="nav-link {% if active_page == 'apps' %}active{% endif %}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                        </svg>
+                        Serviços
+                    </a>
+                </nav>
+            </div>
+            <div class="header-status">
+                <span id="liveStatusBadge" class="badge-status badge-online">
+                    <span class="pulse-dot"></span>
+                    <span id="statusText">Online</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Subheader -->
+        <div class="apps-header">
+            <div>
+                <h2>Serviços do Homelab</h2>
+                <p>Clique para abrir o serviço em uma nova aba</p>
+            </div>
+            <span class="apps-counter">{{ services|length }} serviço(s)</span>
+        </div>
+
+        <!-- Apps Grid -->
+        <div class="apps-grid">
+            {% for app in services %}
+            <a href="{{ app.url }}" target="_blank" rel="noopener noreferrer" class="app-tile" title="{{ app.name }}">
+                <div class="app-logo-box">
+                    {% if app.icon == 'jellyfin' %}
+                    <!-- Official Jellyfin SVG with Brand Gradient -->
+                    <svg width="52" height="52" viewBox="0 0 24 24" fill="none">
+                        <defs>
+                            <linearGradient id="jfBrandGrad-{{ loop.index }}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00a4dc"/>
+                                <stop offset="100%" stop-color="#aa5cc3"/>
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#jfBrandGrad-{{ loop.index }})" d="M12 .002C8.826.002-1.398 18.537.16 21.666c1.56 3.129 22.14 3.094 23.682 0S15.177 0 12 0zm7.76 18.949c-1.008 2.028-14.493 2.05-15.514 0C3.224 16.9 9.92 4.755 12.003 4.755c2.081 0 8.77 12.166 7.759 14.196zM12 9.198c-1.054 0-4.446 6.15-3.93 7.189c.518 1.04 7.348 1.027 7.86 0c.511-1.027-2.874-7.19-3.93-7.19z"/>
+                    </svg>
+                    {% else %}
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="{{ app.accent or '#38bdf8' }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    {% endif %}
+                </div>
+                <div class="app-name">{{ app.name }}</div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <footer>
+            Homelab Minimal Dashboard • Serviços
+        </footer>
+    </div>
+
+    <script>
+        // Mantém o status do servidor sincronizado na página de apps
+        async function checkStatus() {
+            try {
+                const res = await fetch('/api/metrics');
+                if (!res.ok) throw new Error();
+                const badge = document.getElementById('liveStatusBadge');
+                badge.className = 'badge-status badge-online';
+                document.getElementById('statusText').innerText = 'Online';
+            } catch {
+                const badge = document.getElementById('liveStatusBadge');
+                badge.className = 'badge-status badge-offline';
+                document.getElementById('statusText').innerText = 'Desconectado';
+            }
+        }
+        setInterval(checkStatus, 5000);
+    </script>
+</body>
+</html>

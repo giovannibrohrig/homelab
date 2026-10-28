@@ -203,10 +203,23 @@ def system_power(action: str) -> dict:
         "message": f"Não foi possível executar a ação ({last_error or 'permissão negada'}). Caso necessário, conceda privilégios de sudo/systemctl ao usuário."
     }
 
+HOMELAB_SERVICES = [
+    {
+        "name": "Jellyfin",
+        "url": "http://192.168.0.7:8096",
+        "icon": "jellyfin",
+        "accent": "#aa5cc3",
+    }
+]
+
 @app.route("/")
 def index():
     metrics = get_system_metrics()
-    return render_template("index.html", metrics=metrics)
+    return render_template("index.html", metrics=metrics, active_page="dashboard")
+
+@app.route("/apps")
+def apps():
+    return render_template("apps.html", services=HOMELAB_SERVICES, active_page="apps")
 
 @app.route("/api/metrics")
 def api_metrics():
