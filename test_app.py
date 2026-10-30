@@ -17,11 +17,12 @@ def test_routes():
     # 2. Página de Aplicações (/apps)
     res_apps = client.get("/apps")
     assert res_apps.status_code == 200
-    for service_name in ("Jellyfin", "File Browser", "qBittorrent", "Radarr", "Sonarr", "Lidarr", "Bazarr", "Prowlarr"):
+    for service_name in ("Jellyfin", "File Browser", "qBittorrent", "Radarr", "Sonarr", "Lidarr", "Bazarr", "Prowlarr", "Seerr"):
         assert service_name.encode("utf-8") in res_apps.data
     assert b"http://192.168.0.7:8096" in res_apps.data
     assert b"http://192.168.0.7:8080" in res_apps.data
     assert b"http://192.168.0.7:7878" in res_apps.data
+    assert b"http://192.168.0.7:5055" in res_apps.data
 
     # 2. Endpoint de métricas
     res_metrics = client.get("/api/metrics")

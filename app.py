@@ -252,6 +252,12 @@ HOMELAB_SERVICES = [
         "icon": "prowlarr",
         "accent": "#ea580c",
     },
+    {
+        "name": "Seerr",
+        "url": "http://192.168.0.7:5055",
+        "icon": "seerr",
+        "accent": "#8b5cf6",
+    },
 ]
 
 @app.route("/")

@@ -7,3 +7,4 @@ sonarr: porta 8989
 lidarr: porta 8686
 bazarr: porta 6767
 prowlarr: porta 9696
+seerr: porta 5055
