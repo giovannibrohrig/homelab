@@ -1,0 +1,9 @@
+ip server: 192.168.0.7
+
+jellyfin: porta 8096
+qbittorrent: porta 8080
+radarr: porta 7878
+sonarr: porta 8989
+lidarr: porta 8686
+bazarr: porta 6767
+prowlarr: porta 9696

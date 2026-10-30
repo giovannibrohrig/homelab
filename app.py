@@ -215,7 +215,43 @@ HOMELAB_SERVICES = [
         "url": "http://192.168.0.7:1234",
         "icon": "filebrowser",
         "accent": "#0ea5eb",
-    }
+    },
+    {
+        "name": "qBittorrent",
+        "url": "http://192.168.0.7:8080",
+        "icon": "qbittorrent",
+        "accent": "#2f679f",
+    },
+    {
+        "name": "Radarr",
+        "url": "http://192.168.0.7:7878",
+        "icon": "radarr",
+        "accent": "#ffc230",
+    },
+    {
+        "name": "Sonarr",
+        "url": "http://192.168.0.7:8989",
+        "icon": "sonarr",
+        "accent": "#00c4fa",
+    },
+    {
+        "name": "Lidarr",
+        "url": "http://192.168.0.7:8686",
+        "icon": "lidarr",
+        "accent": "#00cf85",
+    },
+    {
+        "name": "Bazarr",
+        "url": "http://192.168.0.7:6767",
+        "icon": "bazarr",
+        "accent": "#a238ff",
+    },
+    {
+        "name": "Prowlarr",
+        "url": "http://192.168.0.7:9696",
+        "icon": "prowlarr",
+        "accent": "#ea580c",
+    },
 ]
 
 @app.route("/")
