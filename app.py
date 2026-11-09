@@ -3,6 +3,7 @@ import platform
 import re
 import socket
 import subprocess
+import sys
 import time
 from flask import Flask, jsonify, render_template, request
 import psutil
@@ -206,57 +207,63 @@ def system_power(action: str) -> dict:
 HOMELAB_SERVICES = [
     {
         "name": "Jellyfin",
-        "url": "http://192.168.0.7:8096",
+        "url": "http://debianserver.local:8096",
         "icon": "jellyfin",
         "accent": "#aa5cc3",
     },
     {
         "name": "File Browser",
-        "url": "http://192.168.0.7:1234",
+        "url": "http://debianserver.local:1234",
         "icon": "filebrowser",
         "accent": "#0ea5eb",
     },
     {
         "name": "qBittorrent",
-        "url": "http://192.168.0.7:8080",
+        "url": "http://debianserver.local:8080",
         "icon": "qbittorrent",
         "accent": "#2f679f",
     },
     {
         "name": "Radarr",
-        "url": "http://192.168.0.7:7878",
+        "url": "http://debianserver.local:7878",
         "icon": "radarr",
         "accent": "#ffc230",
     },
     {
         "name": "Sonarr",
-        "url": "http://192.168.0.7:8989",
+        "url": "http://debianserver.local:8989",
         "icon": "sonarr",
         "accent": "#00c4fa",
     },
     {
         "name": "Lidarr",
-        "url": "http://192.168.0.7:8686",
+        "url": "http://debianserver.local:8686",
         "icon": "lidarr",
         "accent": "#00cf85",
     },
     {
         "name": "Bazarr",
-        "url": "http://192.168.0.7:6767",
+        "url": "http://debianserver.local:6767",
         "icon": "bazarr",
         "accent": "#a238ff",
     },
     {
         "name": "Prowlarr",
-        "url": "http://192.168.0.7:9696",
+        "url": "http://debianserver.local:9696",
         "icon": "prowlarr",
         "accent": "#ea580c",
     },
     {
         "name": "Seerr",
-        "url": "http://192.168.0.7:5055",
+        "url": "http://debianserver.local:5055",
         "icon": "seerr",
         "accent": "#8b5cf6",
+    },
+    {
+        "name": "Suwayomi",
+        "url": "http://debianserver.local:4567",
+        "icon": "suwayomi",
+        "accent": "#35d4d5",
     },
 ]
 
@@ -291,5 +298,14 @@ def api_shutdown():
     return jsonify(result)
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
+    is_test = "--test" in sys.argv or os.environ.get("ENV") == "test" or os.environ.get("TEST") == "1"
+    default_port = 5000 if is_test else 80
+    port = int(os.environ.get("PORT", default_port))
+
+    if is_test:
+        print(f"🚀 Modo de teste local ativado (--test): escutando em http://0.0.0.0:{port}")
+
     app.run(host="0.0.0.0", port=port, debug=True)
+
+
+

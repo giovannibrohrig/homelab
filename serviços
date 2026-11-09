@@ -1,4 +1,4 @@
-ip server: 192.168.0.7
+ip server: debianserver.local (192.168.0.7)
 
 jellyfin: porta 8096
 qbittorrent: porta 8080
@@ -8,3 +8,4 @@ lidarr: porta 8686
 bazarr: porta 6767
 prowlarr: porta 9696
 seerr: porta 5055
+suwayomi: porta 4567
